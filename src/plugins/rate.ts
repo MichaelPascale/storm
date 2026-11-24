@@ -132,16 +132,20 @@ class jsp_plugin_rate implements JsPsychPlugin<Info> {
 
     const container = document.createElement("div");
     container.classList.add("jspsych-html-slider-response-container");
-    container.style = "position:relative; margin: 0 auto 3em auto; width: 100mm";
+    container.style = "position:relative; margin: 0 auto 3em auto;";
 
     const slider = document.createElement("input");
     slider.id = "jspsych-html-slider-response-response";
     slider.classList.add("jspsych-slider");
+    slider.classList.add("storm-rating-temperature");
     slider.type = "range";
     slider.value = trial.slider_start?.toString() || "0";
     slider.min = trial.min?.toString() || "0";
     slider.max = trial.max?.toString() || "100";
     slider.step = trial.step?.toString() || "1";
+
+    const bulb = document.createElement("div");
+    bulb.classList.add("storm-rating-temperature-bulb");
 
     const labels = document.createElement("div");
     if (trial.labels) {
@@ -152,9 +156,13 @@ class jsp_plugin_rate implements JsPsychPlugin<Info> {
         const offset = (percent_dist_from_center * half_thumb_width) / 100;
 
         const el = document.createElement("div");
-        el.style = "border: 1px solid transparent; display: inline-block; position: absolute; " +
-          `left:calc(${percent_of_range}% - (${label_width_perc}% / 2) - ${offset}px);` +
-          `text-align: center; width: ${label_width_perc}%;`;
+        // el.style = "border: 1px solid transparent; display: inline-block; position: absolute; " +
+        //   `left:calc(${percent_of_range}% - (${label_width_perc}% / 2) - ${offset}px);` +
+        //   `text-align: center; width: ${label_width_perc}%;`;
+
+        el.style = "position: absolute; display: inline-block; " + 
+          "transform: translateX(calc(-100% - 25px)) translateY(-50%); " +
+          `top: calc(${100-percent_of_range}% + ${10 - 30*(100-percent_of_range)/100}px);`;
 
 
         el.innerHTML = "<span style=\"text-align: center; font-size: 80%;\">" + trial.labels[i] + "</span>";
@@ -170,6 +178,7 @@ class jsp_plugin_rate implements JsPsychPlugin<Info> {
 
     wrapper.appendChild(container);
     container.appendChild(slider);
+    container.appendChild(bulb);
     container.appendChild(labels);
 
     const button = document.createElement("button");
