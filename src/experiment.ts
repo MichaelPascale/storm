@@ -4,14 +4,12 @@
  * Copyright (c) 2026, Michael P. Pascale <mpascale@bu.edu>
  * SPDX-License-Identifier: MIT
  * 
- * Last modified: 2026-11-17
+ * Last modified: 2026-11-26
  */
 
 import {JsPsych, type TrialType} from "jspsych";
 import jsp_ins from '@jspsych/plugin-instructions';
-import jsp_txt from '@jspsych/plugin-survey-text';
 import jsp_key from '@jspsych/plugin-html-keyboard-response';
-import jsp_vas from '@jspsych/plugin-html-slider-response';
 import jsp_plugin_rate from "./plugins/rate";
 import jsp_plugin_guess from "./plugins/guess";
 
@@ -112,7 +110,6 @@ return [
                 stimulus: ()=>`${storm_config.url_stimuli.location + storm_config.url_stimuli.special[0]}`,
                 style: "filter: blur(2px);",
                 prompt_response: storm_config.messages.guess,
-                placeholder_response: "duck",
                 prompt_rating: storm_config.messages.confidence,
                 labels: storm_config.messages.confidence_labels,
                 fixation_duration: storm_config.timing.fixation,
@@ -131,7 +128,8 @@ return [
                 style: ["filter: blur(2px);", ""],
                 prompt: storm_config.messages.curiosity,
                 labels: storm_config.messages.curiosity_labels,
-                slider_start: 50,
+                slider_start: 0,
+                component: "thermometer",
                 stimulus_duration: storm_config.timing.clear,
                 data: {
                     eventname: "rate_curiosity"
@@ -203,7 +201,8 @@ return [
                 style: ()=>[`filter: blur(${jsPsych.evaluateTimelineVariable("blur")}px);`, ""],
                 prompt: storm_config.messages.curiosity,
                 labels: storm_config.messages.curiosity_labels,
-                slider_start: 50,
+                slider_start: 0,
+                component: "thermometer",
                 stimulus_duration: storm_config.timing.clear,
                 data: {
                     eventname: "rate_curiosity"
