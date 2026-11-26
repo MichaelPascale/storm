@@ -10,7 +10,7 @@
  * Copyright (c) 2014-2022 Joshua R. de Leeuw 
  * SPDX-License-Identifier: MIT
  * 
- * Last modified: 2026-11-17
+ * Last modified: 2026-11-26
  */
 
 import { JsPsych, type JsPsychPlugin, ParameterType, type TrialType } from "jspsych";
