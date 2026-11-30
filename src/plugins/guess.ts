@@ -8,7 +8,7 @@
  * Copyright (c) 2014-2022 Joshua R. de Leeuw 
  * SPDX-License-Identifier: MIT
  * 
- * Last modified: 2026-11-17
+ * Last modified: 2026-11-30
  */
 
 import { JsPsych, type JsPsychPlugin, ParameterType, type TrialType } from "jspsych";
@@ -118,6 +118,26 @@ class jsp_plugin_guess implements JsPsychPlugin<Info> {
 
   trial(display_element: HTMLElement, trial: TrialType<Info>) {
 
+    var startTime = NaN;
+
+    const result = {
+      rt: NaN,
+      response: "",
+      rating: NaN,
+      stimulus: JSON.stringify(trial.stimulus),
+      slider_start: trial.slider_start,
+      detail: "{}"
+    };
+
+    const details = {
+      response_input: NaN,
+      response_changed: NaN,
+      response_edits: 0,
+      rating_input: NaN,
+      rating_changed: NaN,
+      rating_edits: 0
+    };
+
     const presentation = document.createElement("div");
     presentation.classList.add("storm-presentation");
 
@@ -152,8 +172,16 @@ class jsp_plugin_guess implements JsPsychPlugin<Info> {
     if (trial.placeholder_response)
       q1input.placeholder = trial.placeholder_response || "";
 
-    let q1rt: number = NaN;
-    q1input.addEventListener("keydown", ()=>{q1rt = Math.round(performance.now() - startTime)}); 
+    // When the participant presses any key in the response box...
+    q1input.addEventListener("keydown", ()=>{
+      const rt = Math.round(performance.now() - startTime);
+
+      if (details.response_edits > 0)
+        details.response_changed = rt;
+      else
+        details.response_input = rt;
+      details.response_edits++;
+    }); 
 
     q1block.innerHTML = trial.prompt_response || "";
     q1block.appendChild(q1input);
@@ -200,8 +228,15 @@ class jsp_plugin_guess implements JsPsychPlugin<Info> {
       q2input.addEventListener("input", () => { label.innerText = `${q2input.value}%` });
     }
 
-    let q2rt: number = NaN;
-    q2input.addEventListener("change", ()=>{q2rt = Math.round(performance.now() - startTime)}); 
+    q2input.addEventListener("click", ()=>{
+      const rt = Math.round(performance.now() - startTime);
+
+      if (details.rating_edits > 0)
+        details.rating_changed = rt;
+      else
+        details.rating_input = rt;
+      details.rating_edits++;
+    }); 
 
     q2block.innerHTML = trial.prompt_rating || "";
     q2block.appendChild(q2resp);
@@ -210,8 +245,6 @@ class jsp_plugin_guess implements JsPsychPlugin<Info> {
     const button = document.createElement("button");
     button.classList.add("jspsych-btn");
     button.type = "submit";
-    if (trial.require_movement)
-      button.disabled = true;
     button.innerHTML = trial.button_label || "";
 
     responseform.appendChild(q1block);
@@ -220,18 +253,18 @@ class jsp_plugin_guess implements JsPsychPlugin<Info> {
 
     responseform.addEventListener("submit", (evt) => {
       evt.preventDefault();
+
+      // RT is the time from stimulus offset to submit. 
       const rt = Math.round(performance.now() - startTime);
 
       this.jsPsych.finishTrial({
+        ...result,
         rt: rt,
-        response: q1input.value,
-        rating: q2input.valueAsNumber,
-        slider_start: trial.slider_start,
-        stimulus: JSON.stringify(trial.stimulus),
+        response: q1input.value || "",
+        rating: details.rating_edits > 0 ? q2input.valueAsNumber : NaN,
         detail: JSON.stringify({
-          response_final_mod_rt: q1rt,
-          rating_final_mod_rt: q2rt,
-          style: trial.style
+          ...details,
+          style: trial.style,
         })
       });
     });
@@ -271,22 +304,23 @@ class jsp_plugin_guess implements JsPsychPlugin<Info> {
       responseform.hidden = false;
       document.body.style.cursor = "auto";
       q1input.focus();
+
+      // Begin RT timer at stimulus offset when the response screen appears.
       startTime = performance.now();
     }
 
-    onfixation();
-
     if (trial.require_movement) {
-      const enable_button = () => { 
-        if (q1rt && q2rt)
+      button.disabled = true;
+
+      const enable_button = () => {
+        if (q1input.value.length > 0 && details.rating_edits > 0)
           button.disabled = false;
+        else
+          button.disabled = true;
       };
-      q1input.addEventListener("mousedown", enable_button);
-      q1input.addEventListener("keyup", enable_button);
-      q1input.addEventListener("change", enable_button);
-      q2input.addEventListener("mousedown", enable_button);
-      q2input.addEventListener("touchstart", enable_button);
-      q2input.addEventListener("change", enable_button);
+      
+      q1input.addEventListener("input", enable_button);
+      q2input.addEventListener("click", enable_button);
     }
 
     if (typeof trial.trial_duration === "number") {
@@ -294,20 +328,19 @@ class jsp_plugin_guess implements JsPsychPlugin<Info> {
         this.jsPsych.pluginAPI.clearAllTimeouts();
         this.jsPsych.finishTrial({
           rt: NaN,
-          response: q1rt ? q1input.value || "" : "",
-          rating: q2rt ? q2input.valueAsNumber || NaN : NaN,
-          slider_start: trial.slider_start,
-          stimulus: JSON.stringify(trial.stimulus),
+          response: q1input.value || "",
+          rating: details.rating_edits > 0 ? q2input.valueAsNumber : NaN,
           detail: JSON.stringify({
-            response_final_mod_rt: q1rt,
-            rating_final_mod_rt: q2rt,
+            ...details,
             style: trial.style
           })
         });
       }, trial.trial_duration);
     }
 
-    var startTime = NaN;
+    // Begin by displaying a fixation cross, followed by the stimulus
+    // and then the response screen.
+    onfixation();
   }
 
 }

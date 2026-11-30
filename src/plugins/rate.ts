@@ -10,7 +10,7 @@
  * Copyright (c) 2014-2022 Joshua R. de Leeuw 
  * SPDX-License-Identifier: MIT
  * 
- * Last modified: 2026-11-26
+ * Last modified: 2026-11-30
  */
 
 import { JsPsych, type JsPsychPlugin, ParameterType, type TrialType } from "jspsych";
@@ -95,6 +95,9 @@ const info = <const>{
     slider_start: {
       type: ParameterType.INT,
     },
+    detail: {
+      type: ParameterType.STRING
+    }
   }
 };
 
@@ -109,6 +112,22 @@ class jsp_plugin_rate implements JsPsychPlugin<Info> {
 
     if (!trial.stimulus || trial.stimulus.length < 2)
       throw Error(info.name + " received invalid stimulus string array.")
+
+    var startTime = NaN;
+
+    const result = {
+      rt: NaN,
+      rating: NaN,
+      stimulus: JSON.stringify(trial.stimulus),
+      slider_start: trial.slider_start,
+      detail: "{}"
+    };
+
+    const details = {
+      rating_input: NaN,
+      rating_changed: NaN,
+      rating_edits: 0
+    };
 
     // half of the thumb width value from jspsych.css, used to adjust the label positions
     var half_thumb_width = 7.5;
@@ -148,6 +167,16 @@ class jsp_plugin_rate implements JsPsychPlugin<Info> {
     slider.max = trial.max?.toString() || "100";
     slider.step = trial.step?.toString() || "1";
 
+    slider.addEventListener("click", ()=>{
+      const rt = Math.round(performance.now() - startTime);
+
+      if (details.rating_edits > 0)
+        details.rating_changed = rt;
+      else
+        details.rating_input = rt;
+      details.rating_edits++;
+    }); 
+
     const labels = document.createElement("div");
     if (trial.labels) {
       for (let i = 0; i < trial.labels.length; i++) {
@@ -159,7 +188,7 @@ class jsp_plugin_rate implements JsPsychPlugin<Info> {
         const el = document.createElement("div");
 
         switch (trial.component) {
-          
+
           case "thermometer":
             el.style = "position: absolute; display: inline-block; " + 
               "transform: translateX(calc(-100% - 25px)) translateY(-50%); " +
@@ -199,52 +228,33 @@ class jsp_plugin_rate implements JsPsychPlugin<Info> {
     const button = document.createElement("button");
     button.id = "jspsych-html-slider-response-next";
     button.classList.add("jspsych-btn");
-    if (trial.require_movement)
-      button.disabled = true;
     button.innerHTML = trial.button_label || "";
 
     display_element.appendChild(wrapper);
     display_element.appendChild(stimulus);
     display_element.appendChild(button);
 
-    const response = {
-      rt: NaN,
-      rating: NaN,
-    };
-
     if (trial.require_movement) {
-      const enable_button = () => { button.disabled = false; };
-      slider.addEventListener("mousedown", enable_button);
-      slider.addEventListener("touchstart", enable_button);
-      slider.addEventListener("change", enable_button);
+      button.disabled = true;
+
+      const enable_button = () => {
+        if (details.rating_edits > 0)
+          button.disabled = false;
+        else
+          button.disabled = true;
+      };
+      
+      slider.addEventListener("click", enable_button);
     }
 
-    const end_trial = () => {
-      // save data
-      var trialdata = {
-        rt: response.rt,
-        stimulus: trial.stimulus,
-        slider_start: trial.slider_start,
-        rating: response.rating,
-      };
-
-      // next trial
-      this.jsPsych.finishTrial(trialdata);
-    };
-
-    button.addEventListener("click", () => {
-      // measure response time
-      var endTime = performance.now();
-      response.rt = Math.round(endTime - startTime);
-      response.rating = slider.valueAsNumber;
-
-      // Reveal the hidden stimulus.
+    // After submit, reveal the hidden stimulus.
+    const onreveal = ()=>{
       slider.disabled = true;
       button.disabled = true;
-      // TODO: Handle the participant taking too long.
 
       if (trial.stimulus_duration && trial.stimulus) {
 
+        // First show the stimulus again, then reveal.
         trial.stimulus.forEach((stim, i)=>{
           this.jsPsych.pluginAPI.setTimeout(()=>{
             const node = stimulus.children.item(i+1) as HTMLElement;
@@ -252,20 +262,39 @@ class jsp_plugin_rate implements JsPsychPlugin<Info> {
             node.hidden = false;
           }, (trial.stimulus_duration || 0)*(i));
         });
-
-        this.jsPsych.pluginAPI.setTimeout(end_trial, trial.stimulus_duration*2);
-        return;
       }
 
-      end_trial();
-    });
+      // Finally, end the trial.
+      this.jsPsych.pluginAPI.setTimeout(()=>{
+        // Handle the case that the slider has been touched but not submitted.
+        if (Number.isNaN(result.rating) && details.rating_edits > 0)
+          result.rating =  slider.valueAsNumber;
 
-    // end trial if trial_duration is set
-    if (typeof trial.trial_duration === "number") {
-      this.jsPsych.pluginAPI.setTimeout(end_trial, trial.trial_duration);
+        this.jsPsych.finishTrial({
+          ...result,
+          detail: JSON.stringify({
+            ...details,
+            style: trial.style
+          })
+        });
+      }, (trial.stimulus_duration || 0)*2);
     }
 
-    var startTime = performance.now();
+    button.addEventListener("click", () => {
+      // Response time is the time to form submit.
+      result.rt = Math.round(performance.now() - startTime);
+      result.rating = details.rating_edits > 0 ? slider.valueAsNumber : NaN;
+      // Cancel the time limit.
+      this.jsPsych.pluginAPI.clearAllTimeouts();
+      onreveal();
+    });
+
+    // Set a time limit on responding and reveal the stimulus.
+    if (typeof trial.trial_duration === "number") {
+      this.jsPsych.pluginAPI.setTimeout(onreveal, trial.trial_duration - (trial.stimulus_duration || 0)*2);
+    }
+
+    startTime = performance.now();
   }
 
 }

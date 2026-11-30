@@ -131,6 +131,7 @@ return [
                 slider_start: 0,
                 component: "thermometer",
                 stimulus_duration: storm_config.timing.clear,
+                require_movement: true,
                 data: {
                     eventname: "rate_curiosity"
                 }
@@ -171,6 +172,7 @@ return [
                 labels: storm_config.messages.confidence_labels,
                 fixation_duration: storm_config.timing.fixation,
                 stimulus_duration: storm_config.timing.stim,
+                trial_duration: storm_config.timing.resp1,
                 require_movement: true,
                 data: {
                     eventname: "guess_confidence"
@@ -204,6 +206,8 @@ return [
                 slider_start: 0,
                 component: "thermometer",
                 stimulus_duration: storm_config.timing.clear,
+                trial_duration: storm_config.timing.resp2,
+                require_movement: true,
                 data: {
                     eventname: "rate_curiosity"
                 },
