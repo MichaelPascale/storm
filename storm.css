@@ -147,6 +147,10 @@ body {
     min-height: 3lh;
 }
 
+form.storm-guess {
+    padding-top: calc(var(--storm-stim-height)/2 + 3em);
+}
+
 
 /* Modifications to jsPsych components... */
 .jspsych-btn {

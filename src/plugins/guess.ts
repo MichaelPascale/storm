@@ -161,6 +161,7 @@ class jsp_plugin_guess implements JsPsychPlugin<Info> {
     const responseform = document.createElement("form");
     responseform.autocomplete = "off";
     responseform.hidden = true;
+    responseform.classList.add("storm-guess");
 
     // Response (text)
     const q1block = document.createElement("div");

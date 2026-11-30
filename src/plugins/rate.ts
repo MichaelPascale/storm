@@ -230,8 +230,9 @@ class jsp_plugin_rate implements JsPsychPlugin<Info> {
     button.classList.add("jspsych-btn");
     button.innerHTML = trial.button_label || "";
 
-    display_element.appendChild(wrapper);
+
     display_element.appendChild(stimulus);
+    display_element.appendChild(wrapper);
     display_element.appendChild(button);
 
     if (trial.require_movement) {
