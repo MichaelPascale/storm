@@ -4,7 +4,7 @@
  * Copyright (c) 2026, Michael P. Pascale <mpascale@bu.edu>
  * SPDX-License-Identifier: MIT
  * 
- * Last modified: 2026-11-11
+ * Last modified: 2026-12-01
  */
 
 import {initJsPsych} from 'jspsych';
@@ -16,8 +16,7 @@ import jsp_webgazer_extension from '@jspsych/extension-webgazer';
 import jsp_webgazer_init from '@jspsych/plugin-webgazer-init-camera';
 import jsp_webgazer_cal from '@jspsych/plugin-webgazer-calibrate';
 import jsp_webgazer_val from '@jspsych/plugin-webgazer-validate';
-// import { storm_error } from './error';
-
+import jsp_html from '@jspsych/plugin-html-keyboard-response';
 
 import storm_config from "./config.json" with {type: "json"};
 import storm_stimuli from "./stimuli.json" with {type: "json"};
@@ -30,6 +29,16 @@ console.log(BUILD);
 document.title = storm_config.webtitle ?? storm_config.name;
 
 const params = new URLSearchParams(window.location.search);
+const savemode = params.get("save") || "post";
+
+// Alert the user if there is an error, but obscure the details.
+window.addEventListener("error", (evt)=>{
+    if (PRODUCTION) {
+        evt.preventDefault()
+        console.log("The application hit an error and had to stop.");    
+    }
+    alert(PRODUCTION ? storm_config.messages.error :  evt?.error?.message);
+});
 
 // if (!params.has("ord"))
 //     alert("ERRROR")
@@ -53,9 +62,21 @@ if (PRODUCTION) {
     });
 }
 
+// A random unique identifier for this session to be stored with data files.
 const session_id = crypto.randomUUID();
+console.log("Session: " + session_id);
 
 
+// Find the stimulus set to be used.
+const set_index = Number.parseInt(params.get("set") || "0");
+if (Number.isNaN(set_index) || set_index < 0 || set_index >= storm_stimuli.length)
+    throw Error("Invalid stimulus set parameter.");
+    
+const stimuli_set = storm_stimuli[set_index];
+if (!stimuli_set || stimuli_set.length != storm_config.trials)
+    throw Error("Invalid stimuli file or set/order parameter.");
+
+// Global variable to track the most recent trial start. See below.
 let time_trial_start: number;
 
 const jsPsych = initJsPsych({
@@ -63,27 +84,16 @@ const jsPsych = initJsPsych({
         {type: jsp_webgazer_extension}
     ],
     on_trial_start: ()=>{
-        time_trial_start=Date.now();
+        time_trial_start=Date.now(); // NOTE: Data property does not exist at trial_start.
     },
     on_trial_finish: (data: any)=>{
         data.time_trial_start = time_trial_start;
         data.time_trial_finish=Date.now();
-    },
-    on_finish: function() {
-        if (storm_config.url_redirect)
-            window.location.replace(storm_config.url_redirect + window.location.search)
     }
 });
 
 const timeline: any[] = [];
 
-// Record session information.
-timeline.push({
-    type: jsp_plugin_ident,
-    session: session_id,
-    date: () => jsPsych.getStartTime().toISOString(),
-    experiment: storm_config
-});
 
 // Verify that the participant is using a compatible device and browser.
 timeline.push({
@@ -101,12 +111,21 @@ timeline.push({
     }
 });
 
+// Record session information.
+timeline.push({
+    type: jsp_plugin_ident,
+    session: session_id,
+    date: () => jsPsych.getStartTime().toISOString(),
+    experiment: storm_config,
+    stimuli: stimuli_set
+});
+
 // Load the stimuli.
 timeline.push({ 
     type: jsp_preload, 
-    // auto_preload: true,
+    // auto_preload: true, // Not using image plugin, so must list images used in html blocks.
     images: [
-        storm_config.url_stimuli.directories.flat().map(dir=>storm_stimuli.map(
+        storm_config.url_stimuli.directories.flat().map(dir=>stimuli_set.map(
             stim => storm_config.url_stimuli.location + dir + "/" + stim
         )),
         storm_config.url_stimuli.special.map(uri=>storm_config.url_stimuli.location + uri)
@@ -153,16 +172,19 @@ timeline.push({
     type: jsp_callfn,
     async: true,
     func: (done: Function) => {
-        storm_save(jsPsych.data.get(), `${session_id}-session`, "json", params.has("local"), done)
+        storm_save(jsPsych.data.get(), `${session_id}-session`, "json", savemode, done)
     }
 });
 
-const experiment_timeline: any[] = storm_experiment(jsPsych, params);
+// The main experiment timeline.
+const experiment_timeline: any[] = storm_experiment(jsPsych, params, stimuli_set, set_index);
+
+// At the end of the experiment timeline, collect just that timeline's data as a CSV.
 experiment_timeline.push({
     type: jsp_callfn,
     async: true,
     func: (done: Function) => {
-        storm_save(jsPsych.data.getLastTimelineData(), `${session_id}-data`, "csv", params.has("local"), done)
+        storm_save(jsPsych.data.getLastTimelineData(), `${session_id}-data`, "csv", savemode, done)
     }
 })
 
@@ -175,8 +197,27 @@ timeline.push({
     type: jsp_callfn,
     async: true,
     func: (done: Function) => {
-        storm_save(jsPsych.data.getInteractionData(), `${session_id}-interactions`, "csv", params.has("local"), done)
+        storm_save(jsPsych.data.getInteractionData(), `${session_id}-interactions`, "csv", savemode, done)
     }
 });
+
+if (storm_config.url_redirect) {
+    timeline.push({
+        type: jsp_html,
+        stimulus: storm_config.messages.completion,
+        choices: 'ALL_KEYS',
+        trial_duration: 3000,
+        on_finish: function() {
+            window.location.replace(storm_config.url_redirect + window.location.search)
+        }
+    });
+} else {
+    timeline.push({
+        type: jsp_html,
+        stimulus: storm_config.messages.completion,
+        choices: 'NO_KEYS'
+    });
+}
+
 
 jsPsych.run(timeline);

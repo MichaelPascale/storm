@@ -8,15 +8,33 @@
         "special": ["demo/demo-shine.jpg", "demo/demo-desat.jpg"]
     },
     "url_redirect": null,
-    "trials": 40,
+    "trials": 115,
     "messages": {
         "instructions": [
-            "You will be shown pictures of different objects.",
-            "After each picture, you will provide your <b>best guess</b> as to the name of the object.",
-            "You will then rate your <b>confidence</b> that your guess was right (0% to 100% certain).",
+            [
+            "<p class=\"storm-instructions\">In this research study, you will see pictures of different objects.</p>",
+            "<p class=\"storm-instructions\">The images will be blurry and hard to see at first.<br /><br />Later on, you'll get to see the clear versions.</p>",
+            "<p class=\"storm-instructions\">After each picture, you will provide your <b>best guess</b> for the name of the main object in the photo.<br /><br />Name the main object, not things in the background. Short, single word responses are ok, and spelling errors do not matter.</p>",
+            "<p class=\"storm-instructions\">Do your best to come up with an accurate guess. There is no penalty for being wrong, so you should guess on every picture, even if it is low confidence.</p>",
+            "<p class=\"storm-instructions\">You will then rate your <b>confidence</b> that your guess was the correct label (0% to 100% certain).<br /><br />For example, 50% confidence would mean an equal chance of being right or being wrong (like a coin flip).</p>",
+            "<p class=\"storm-instructions\">Next, you will rate <b>how much you want to see the clear image</b> (from \"I do not care at all\" to \"I really want to know!\").</p>",
+            "<p class=\"storm-instructions\">Finally, the image will display a second time and then you will get to see the clear version.</p>",
+            "<p class=\"storm-instructions\">Click <i>Continue</i> to go through an example.</p>"
+            ],
+            [
+                "<p class=\"storm-instructions\">In the example you just saw, you may have typed \"duck\" or another guess in the box.</p>",
+                "<p class=\"storm-instructions\">Notice that you always have to move the sliders in order to continue forward.<br />If you ever want to enter a confidence of 0%, you should wiggle the slider and set it back to zero again.</p>",
+                "<p class=\"storm-instructions\">This task should take about 40 minutes. There will be a short break to tell you when you're half-way through.</p>",
+                "<p class=\"storm-instructions\">Each trial will follow the same steps.<br/><br/>You will see an image, and guess the object.<br/>You will then rate your confidence, and your interest in seeing the clear image.<br />The blurred image will be shown again, and then you'll see the clear image.</p>",
+                "<p class=\"storm-instructions\">This concludes the instructions. Click <i>Continue</i> when you are ready to begin.</p>"
+            ]
         ],
-        "guess": "What is your <b>best guess</b> for the name of the object?",
-        "confidence": "How confident are you that your guess is correct?",
+        "guess": "<p>What is your <b>best guess</b> for the name of the object?</p>",
+        "confidence": "<p>How <b>confident</b> are you that your guess is correct?</p>",
+        "confidence_labels": ["0% Certain", "100% Certain"],
+        "curiosity": "<p>How much do you <b>want to see</b> the clear image?</p>",
+        "curiosity_labels": ["I do not care at all", "I really want to see it"],
+        "break": "<p>This is the half-way mark. Click <i>Continue</i> when you're ready to move on.</p>",
         "loading": "The study is loading. Please wait...",
         "fullscreen": "When you are ready to begin, click the button to start the experiment in full-screen mode.<br/>",
         "completion": "The study is complete. You may now close this window.",
@@ -25,12 +43,15 @@
         "exclude_browser": "This experiment is not compatible with your web browser."
     },
     "timing": {
-        "stim":  10000,
-        "resp1": 10000,
-        "resp2": 10000
+        "instr": 2000,
+        "stim":  5000,
+        "resp1": 15000,
+        "resp2": 15000,
+        "clear": 3000,
+        "fixation": 1000
     },
     "random": {
-        "blur": [2, 2.639016, 3.482202, 4.594793, 6.062866, 8]
+        "blur": [1.536950, 2.185840, 3.108686, 4.421151, 6.287729]
     },
     "require": {
         "webcam": false

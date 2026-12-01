@@ -1,6 +1,6 @@
 {
   "name": "storm",
-  "version": "0.1.2",
+  "version": "1.0.1",
   "description": "Web application for online collection of population norms on image stimuli.",
   "repository": {
     "type": "git",
@@ -43,6 +43,8 @@
     "@jspsych/plugin-image-keyboard-response": "^2.2.0",
     "@jspsych/plugin-instructions": "^2.1.0",
     "@jspsych/plugin-preload": "^2.1.0",
+    "@jspsych/plugin-survey": "^4.0.0",
+    "@jspsych/plugin-survey-html-form": "^2.1.0",
     "@jspsych/plugin-survey-text": "^2.1.1",
     "@jspsych/plugin-webgazer-calibrate": "^2.1.0",
     "@jspsych/plugin-webgazer-init-camera": "^2.1.0",
