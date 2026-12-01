@@ -4,7 +4,7 @@
  * Copyright (c) 2026, Michael P. Pascale <mpascale@bu.edu>
  * SPDX-License-Identifier: MIT
  * 
- * Last modified: 2026-11-26
+ * Last modified: 2026-12-01
  */
 
 import {JsPsych, type TrialType} from "jspsych";
@@ -121,7 +121,7 @@ return [
             {
                 type: jsp_plugin_guess,
                 stimulus: ()=>`${storm_config.url_stimuli.location + storm_config.url_stimuli.special[0]}`,
-                style: "filter: blur(2px);",
+                style: "filter: blur(3px);",
                 prompt_response: storm_config.messages.guess,
                 prompt_rating: storm_config.messages.confidence,
                 labels: storm_config.messages.confidence_labels,
@@ -138,7 +138,7 @@ return [
                     `${storm_config.url_stimuli.location + storm_config.url_stimuli.special[0]}`,
                     `${storm_config.url_stimuli.location + storm_config.url_stimuli.special[1]}`
                 ],
-                style: ["filter: blur(2px);", ""],
+                style: ["filter: blur(3px);", ""],
                 prompt: storm_config.messages.curiosity,
                 labels: storm_config.messages.curiosity_labels,
                 slider_start: 0,

@@ -48,6 +48,8 @@ if (PRODUCTION) {
 
 // A random unique identifier for this session to be stored with data files.
 const session_id = crypto.randomUUID();
+console.log("Session: " + session_id);
+
 
 // Find the stimulus set to be used.
 const set_index = Number.parseInt(params.get("set") || "0");

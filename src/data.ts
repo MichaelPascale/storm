@@ -5,7 +5,7 @@
  * Copyright (c) 2026, Michael P. Pascale <mpascale@bu.edu>
  * SPDX-License-Identifier: MIT
  * 
- * Last modified: 2026-11-12
+ * Last modified: 2026-11-18
  */
 
 import type { DataCollection } from "jspsych";
