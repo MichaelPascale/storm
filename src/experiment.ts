@@ -52,6 +52,9 @@ export default function (jsPsych: JsPsych, params: URLSearchParams, stimuli: str
     trial_variables.splice(Math.floor(storm_config.trials/3), 0, {image_uri: storm_config.url_stimuli.special[0], blur: 25, trialGroup: "attchk1"})
     trial_variables.splice(Math.floor(storm_config.trials*2/3), 0, {image_uri: storm_config.url_stimuli.special[0], blur: 0, trialGroup: "attchk2"})
 
+    // To insert a break at the 1/2 completion mark;
+    const halfway = Math.floor(storm_config.trials / 2);
+
     if (!PRODUCTION)
         console.log(trial_variables);
 
@@ -66,12 +69,22 @@ export default function (jsPsych: JsPsych, params: URLSearchParams, stimuli: str
         }
     };
 
-    const onset_fixation = {
-        ...fixation,
-        on_finish: (data: any)=>{
-            data.stimfile = jsPsych.evaluateTimelineVariable("image_uri");
-            data.blur = jsPsych.evaluateTimelineVariable("blur");
-            data.trialGroup = jsPsych.evaluateTimelineVariable("trialGroup");
+    const break_screen = {
+        timeline: [{
+            type: jsp_ins,
+            pages: [storm_config.messages.break],
+            button_label_next: "Continue",
+            show_clickable_nav: true,
+            allow_backward: false,
+            allow_keys: false,
+            on_page_change: ()=>{modInstrDelay()},
+            on_load: ()=>{modInstrDelay()},
+            data: {
+                eventname: "break"
+            }
+        }],
+        conditional_function: ()=>{
+            return jsPsych.evaluateTimelineVariable("trialGroup") == halfway
         }
     }
 
@@ -216,7 +229,8 @@ return [
                     data.blur = jsPsych.evaluateTimelineVariable("blur");
                     data.trialGroup = jsPsych.evaluateTimelineVariable("trialGroup");
                 }
-            }
+            },
+            break_screen
         ],
         timeline_variables: trial_variables
     }
