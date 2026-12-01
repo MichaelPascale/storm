@@ -55,27 +55,18 @@ if (PRODUCTION) {
 
 const session_id = crypto.randomUUID();
 
-// Once the experiment has begun, track the number of times the user leaves
-// the fullscreen window or the window loses focus.
-let lostFocusCounter = 0;
+
+let time_trial_start: number;
 
 const jsPsych = initJsPsych({
     extensions: [
         {type: jsp_webgazer_extension}
     ],
-    // on_interaction_data_update: function(data: any) {
-    //     console.log(data)
-    //     if (data.event == 'blur' || data.event == 'fullscreenexit') {
-    //         lostFocusCounter++;
-
-    //         if (lostFocusCounter == 3)
-    //             alert("The app has not remained fullscreen. This may cause data quality issues.")
-    //     }
-    // }
-    on_trial_start: (data: any)=>{
-        data.time_trial_start=Date.now();
+    on_trial_start: ()=>{
+        time_trial_start=Date.now();
     },
     on_trial_finish: (data: any)=>{
+        data.time_trial_start = time_trial_start;
         data.time_trial_finish=Date.now();
     },
     on_finish: function() {
@@ -98,6 +89,8 @@ timeline.push({
 timeline.push({
     type: jsp_browser,
     inclusion_function: (detected: any) => {
+        if (params.has("ignorechecks"))
+            return true;
         return ['chrome', 'firefox'].includes(detected.browser) && !detected.mobile;
     },
     exclusion_message: (detected: any) => {
