@@ -1,6 +1,6 @@
 {
   "name": "storm",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Web application for online collection of population norms on image stimuli.",
   "repository": {
     "type": "git",

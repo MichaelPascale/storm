@@ -4,7 +4,7 @@
  * Copyright (c) 2026, Michael P. Pascale <mpascale@bu.edu>
  * SPDX-License-Identifier: MIT
  * 
- * Last modified: 2026-11-12
+ * Last modified: 2026-12-01
  */
 
 import {initJsPsych} from 'jspsych';
@@ -70,10 +70,6 @@ const jsPsych = initJsPsych({
     on_trial_finish: (data: any)=>{
         data.time_trial_start = time_trial_start;
         data.time_trial_finish=Date.now();
-    },
-    on_finish: function() {
-        if (storm_config.url_redirect)
-            window.location.replace(storm_config.url_redirect + window.location.search)
     }
 });
 
@@ -167,10 +163,23 @@ timeline.push({
     }
 });
 
-timeline.push({
-    type: jsp_html,
-    stimulus: storm_config.messages.completion,
-    choices: 'NO_KEYS'
-});
+if (storm_config.url_redirect) {
+    timeline.push({
+        type: jsp_html,
+        stimulus: storm_config.messages.completion,
+        choices: 'ALL_KEYS',
+        trial_duration: 3000,
+        on_finish: function() {
+            window.location.replace(storm_config.url_redirect + window.location.search)
+        }
+    });
+} else {
+    timeline.push({
+        type: jsp_html,
+        stimulus: storm_config.messages.completion,
+        choices: 'NO_KEYS'
+    });
+}
+
 
 jsPsych.run(timeline);
