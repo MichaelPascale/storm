@@ -275,7 +275,7 @@ class jsp_plugin_rate implements JsPsychPlugin<Info> {
           ...result,
           detail: JSON.stringify({
             ...details,
-            style: trial.style
+            style: JSON.stringify(trial.style)
           })
         });
       }, (trial.stimulus_duration || 0)*2);
