@@ -33,13 +33,24 @@ const params = new URLSearchParams(window.location.search);
 const savemode = params.get("save") || "post";
 
 // Alert the user if there is an error, but obscure the details.
-window.addEventListener("error", (evt)=>{
+// If a jsPsych extension is loaded, errors may originate in an async
+// context. Therefore this should also run for promise rejections
+const onerror = (evt: ErrorEvent | PromiseRejectionEvent)=>{
     if (PRODUCTION) {
         evt.preventDefault()
-        console.log("The application hit an error and had to stop.");    
+        console.log("The application hit an error and had to stop.");
+        alert(storm_config.messages.error);
+        return;
     }
-    alert(PRODUCTION ? storm_config.messages.error :  evt?.error?.message);
-});
+
+    if (evt instanceof ErrorEvent)
+        alert(evt.error.message);
+    else
+        alert(evt.reason.message);
+};
+
+window.addEventListener("error", onerror);
+window.addEventListener("unhandledrejection", onerror);
 
 // if (!params.has("ord"))
 //     alert("ERRROR")
