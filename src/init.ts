@@ -218,6 +218,8 @@ experiment_timeline.push({
     type: jsp_callfn,
     async: true,
     func: (done: Function) => {
+        const data = jsPsych.data.getLastTimelineData();
+        data.addToAll({session: session_id});
         storm_save(jsPsych.data.getLastTimelineData(), `${session_id}-data`, "csv", savemode, done)
     }
 })

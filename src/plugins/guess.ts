@@ -8,7 +8,7 @@
  * Copyright (c) 2014-2022 Joshua R. de Leeuw 
  * SPDX-License-Identifier: MIT
  * 
- * Last modified: 2026-11-30
+ * Last modified: 2026-12-02
  */
 
 import { JsPsych, type JsPsychPlugin, ParameterType, type TrialType } from "jspsych";
@@ -231,15 +231,20 @@ class jsp_plugin_guess implements JsPsychPlugin<Info> {
       q2input.addEventListener("input", () => { label.innerText = `${q2input.value}%` });
     }
 
-    q2input.addEventListener("click", ()=>{
+    const q2_record_rt = (evt: any)=>{
       const rt = Math.round(performance.now() - startTime);
+          
+      if (evt.type == "keydown" && evt.key.search("Arrow") != 0)
+        return;
 
       if (details.rating_edits > 0)
         details.rating_changed = rt;
       else
         details.rating_input = rt;
       details.rating_edits++;
-    }); 
+    };
+    q2input.addEventListener("click", q2_record_rt);
+    q2input.addEventListener("keydown", q2_record_rt); 
 
     q2block.innerHTML = trial.prompt_rating || "";
     q2block.appendChild(q2resp);
@@ -324,6 +329,7 @@ class jsp_plugin_guess implements JsPsychPlugin<Info> {
       
       q1input.addEventListener("input", enable_button);
       q2input.addEventListener("click", enable_button);
+      q2input.addEventListener("keydown", enable_button);
     }
 
     if (typeof trial.trial_duration === "number") {
