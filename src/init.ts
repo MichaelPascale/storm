@@ -4,7 +4,7 @@
  * Copyright (c) 2026, Michael P. Pascale <mpascale@bu.edu>
  * SPDX-License-Identifier: MIT
  * 
- * Last modified: 2026-12-01
+ * Last modified: 2026-12-02
  */
 
 import {initJsPsych} from 'jspsych';
@@ -97,6 +97,11 @@ timeline.push({
     type: jsp_plugin_ident,
     session: session_id,
     date: () => jsPsych.getStartTime().toISOString(),
+    files: {
+        config: CONFIG_FILE_HASH,
+        stimuli: STIMULI_FILE_HASH,
+        order: ORDER_FILE_HASH
+    },
     experiment: storm_config,
     stimuli: stimuli_set
 });
