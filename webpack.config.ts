@@ -1,4 +1,6 @@
 import path from "node:path";
+import fs from "node:fs";
+import crypto from "node:crypto";
 import { fileURLToPath } from "url";
 import { execSync } from "node:child_process";
 import webpack from "webpack";
@@ -55,6 +57,15 @@ const config = (env: any, argv: {mode?: webpack.Configuration["mode"]}): webpack
           " (" + MODE + ") from " + 
           execSync("git rev-parse --short HEAD").toString('utf-8').trim() + 
           " at " + (new Date()).toISOString() + " for experiment \"" + expinfo.name +"\""
+        ),
+        CONFIG_FILE_HASH: JSON.stringify(
+          crypto.hash("sha256", fs.readFileSync(path.resolve(__dirname, "src", "config.json")))
+        ),
+        STIMULI_FILE_HASH: JSON.stringify(
+          crypto.hash("sha256", fs.readFileSync(path.resolve(__dirname, "src", "stimuli.json")))
+        ),
+        ORDER_FILE_HASH: JSON.stringify(
+          crypto.hash("sha256", fs.readFileSync(path.resolve(__dirname, "src", "order.json")))
         )
       }),
     ]

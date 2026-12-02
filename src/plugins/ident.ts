@@ -5,7 +5,7 @@
  * Copyright (c) 2026, Michael P. Pascale <mpascale@bu.edu>
  * SPDX-License-Identifier: MIT
  * 
- * Last modified: 2026-11-12
+ * Last modified: 2026-12-02
  */
 
 import { JsPsych, type JsPsychPlugin, ParameterType, type TrialType } from "jspsych";
@@ -25,6 +25,10 @@ const info = <const>{
     params: {
         type: ParameterType.STRING,
         default: window.location.search
+    },
+    files: {
+        type: ParameterType.OBJECT,
+        default: null
     },
     experiment: {
         type: ParameterType.OBJECT,
@@ -53,6 +57,9 @@ const info = <const>{
     },
     params: {
       type: ParameterType.STRING
+    },
+    files: {
+        type: ParameterType.OBJECT
     },
     userAgent: {
         type: ParameterType.STRING
@@ -112,6 +119,7 @@ class jsp_plugin_ident implements JsPsychPlugin<Info> {
         session: trial.session,
         date: trial.date,
         params: trial.params,
+        files: trial.files,
         userAgent: navigator.userAgent,
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         language: navigator.language,
