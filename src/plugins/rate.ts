@@ -10,7 +10,7 @@
  * Copyright (c) 2014-2022 Joshua R. de Leeuw 
  * SPDX-License-Identifier: MIT
  * 
- * Last modified: 2026-11-30
+ * Last modified: 2026-12-02
  */
 
 import { JsPsych, type JsPsychPlugin, ParameterType, type TrialType } from "jspsych";
@@ -166,16 +166,22 @@ class jsp_plugin_rate implements JsPsychPlugin<Info> {
     slider.min = trial.min?.toString() || "0";
     slider.max = trial.max?.toString() || "100";
     slider.step = trial.step?.toString() || "1";
+    slider.autofocus = true;
 
-    slider.addEventListener("click", ()=>{
+    const record_rt = (evt: any)=>{
       const rt = Math.round(performance.now() - startTime);
+
+      if (evt.type == "keydown" && evt.key.search("Arrow") != 0)
+        return;
 
       if (details.rating_edits > 0)
         details.rating_changed = rt;
       else
         details.rating_input = rt;
       details.rating_edits++;
-    }); 
+    };
+    slider.addEventListener("click", record_rt);
+    slider.addEventListener("keydown", record_rt); 
 
     const labels = document.createElement("div");
     if (trial.labels) {
@@ -246,6 +252,7 @@ class jsp_plugin_rate implements JsPsychPlugin<Info> {
       };
       
       slider.addEventListener("click", enable_button);
+      slider.addEventListener("keydown", enable_button);
     }
 
     // After submit, reveal the hidden stimulus.
@@ -295,6 +302,7 @@ class jsp_plugin_rate implements JsPsychPlugin<Info> {
       this.jsPsych.pluginAPI.setTimeout(onreveal, trial.trial_duration - (trial.stimulus_duration || 0)*2);
     }
 
+    slider.focus();
     startTime = performance.now();
   }
 
