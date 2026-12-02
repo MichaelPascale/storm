@@ -137,7 +137,8 @@ class jsp_plugin_rate implements JsPsychPlugin<Info> {
     wrapper.style = "margin: 3em 0px;";
 
     const stimulus = document.createElement("div");
-    stimulus.style = "margin: 3em;"
+    stimulus.id = "storm-stimulus";
+    stimulus.style = "margin: 3em;";
 
     const box = document.createElement("div");
     box.classList.add("storm-box");

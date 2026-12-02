@@ -40,7 +40,8 @@
         "completion": "The study is complete. You may now close this window.",
         "error": "There was an error and the study cannot continue. We apologize for the inconvenience.",
         "exclude_device": "This experiment cannot be completed on a mobile device.",
-        "exclude_browser": "This experiment is not compatible with your web browser."
+        "exclude_browser": "This experiment is not compatible with your web browser.",
+        "exclude_camera": "This experiment requires use of the camera, but a camera was not detected. We are sorry for the inconvenience."
     },
     "timing": {
         "instr": 2000,

@@ -52,7 +52,7 @@ const config = (env: any, argv: {mode?: webpack.Configuration["mode"]}): webpack
         VERSION: JSON.stringify(pkginfo.version),
         BUILD: JSON.stringify(
           "Build: v" + pkginfo.version + 
-          " (" + MODE + ") from " + 
+          " (" + MODE + ", with webgazer support) from " + 
           execSync("git rev-parse --short HEAD").toString('utf-8').trim() + 
           " at " + (new Date()).toISOString() + " for experiment \"" + expinfo.name +"\""
         )

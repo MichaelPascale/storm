@@ -665,6 +665,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@jspsych/plugin-html-button-response@npm:^2.1.0":
+  version: 2.1.0
+  resolution: "@jspsych/plugin-html-button-response@npm:2.1.0"
+  peerDependencies:
+    jspsych: ">=7.1.0"
+  checksum: 10c0/77524bcb2c78176d858e1d5c53fa67a285869224079f2e5de43c78d388ae0143cd0410ce26552c2be40c8d43d88cfb403d3f7d74b7ff69507b97e3c004fbbe3f
+  languageName: node
+  linkType: hard
+
 "@jspsych/plugin-html-keyboard-response@npm:^2.2.0":
   version: 2.2.0
   resolution: "@jspsych/plugin-html-keyboard-response@npm:2.2.0"
@@ -710,12 +719,33 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@jspsych/plugin-survey-html-form@npm:^2.1.0":
+  version: 2.1.0
+  resolution: "@jspsych/plugin-survey-html-form@npm:2.1.0"
+  peerDependencies:
+    jspsych: ">=7.1.0"
+  checksum: 10c0/f7762150fce3ca9064ca8a9cd8a3555599f7179496d0329baea08d0f0989c3568779989fbf25bc6aee2a1234ab89fbd9fb19c7f412d6d13378531d7eae69f1c0
+  languageName: node
+  linkType: hard
+
 "@jspsych/plugin-survey-text@npm:^2.1.1":
   version: 2.1.1
   resolution: "@jspsych/plugin-survey-text@npm:2.1.1"
   peerDependencies:
     jspsych: ">=7.1.0"
   checksum: 10c0/c81e26a325dd08c15a70d1b361d148c277b217470874d157a50a49cc7b5d701f08dc7b19a5f36dd0409d21db9487400dbf00a39e3baab92d8e2d73848f00dce7
+  languageName: node
+  linkType: hard
+
+"@jspsych/plugin-survey@npm:^4.0.0":
+  version: 4.0.0
+  resolution: "@jspsych/plugin-survey@npm:4.0.0"
+  dependencies:
+    survey-core: "npm:^2.3.12"
+    survey-js-ui: "npm:^2.3.12"
+  peerDependencies:
+    jspsych: ">=7.0.0"
+  checksum: 10c0/566b224a184fe42ad2d666641fa3895715ebe7b1ffebadbffd025c7e3e0801e0bcb5f12599adb8eeacef2216e69383244a5197570d434f4bfd879e9ada671e14
   languageName: node
   linkType: hard
 
@@ -3904,11 +3934,14 @@ __metadata:
     "@jspsych/plugin-browser-check": "npm:^2.1.0"
     "@jspsych/plugin-call-function": "npm:^2.1.0"
     "@jspsych/plugin-fullscreen": "npm:^2.1.0"
+    "@jspsych/plugin-html-button-response": "npm:^2.1.0"
     "@jspsych/plugin-html-keyboard-response": "npm:^2.2.0"
     "@jspsych/plugin-html-slider-response": "npm:^2.1.0"
     "@jspsych/plugin-image-keyboard-response": "npm:^2.2.0"
     "@jspsych/plugin-instructions": "npm:^2.1.0"
     "@jspsych/plugin-preload": "npm:^2.1.0"
+    "@jspsych/plugin-survey": "npm:^4.0.0"
+    "@jspsych/plugin-survey-html-form": "npm:^2.1.0"
     "@jspsych/plugin-survey-text": "npm:^2.1.1"
     "@jspsych/plugin-webgazer-calibrate": "npm:^2.1.0"
     "@jspsych/plugin-webgazer-init-camera": "npm:^2.1.0"
@@ -3958,6 +3991,24 @@ __metadata:
   version: 1.0.0
   resolution: "supports-preserve-symlinks-flag@npm:1.0.0"
   checksum: 10c0/6c4032340701a9950865f7ae8ef38578d8d7053f5e10518076e6554a9381fa91bd9c6850193695c141f32b21f979c985db07265a758867bac95de05f7d8aeb39
+  languageName: node
+  linkType: hard
+
+"survey-core@npm:^2.3.12":
+  version: 2.5.49
+  resolution: "survey-core@npm:2.5.49"
+  checksum: 10c0/233cda9ddb1c6684a00360dc6af879da95c47aa2b893dd390c60dfe0fc814383b2e62954890039e18d89da2a670c1dd8652d5f6bb9b68f44846504847b8794ea
+  languageName: node
+  linkType: hard
+
+"survey-js-ui@npm:^2.3.12":
+  version: 2.5.49
+  resolution: "survey-js-ui@npm:2.5.49"
+  peerDependencies:
+    "@types/react": "*"
+    "@types/react-dom": "*"
+    survey-core: 2.5.49
+  checksum: 10c0/47274a8e7cb4d7eeff4f08fac23f1975567fc4de1a00a4b96dff0a30b094cbbf1281bfd9f56bb54b22e52a5ddaa71b04b7d512931c1732c089aed5d436b8fcbb
   languageName: node
   linkType: hard
 

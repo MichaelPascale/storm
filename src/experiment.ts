@@ -12,11 +12,12 @@ import jsp_ins from '@jspsych/plugin-instructions';
 import jsp_key from '@jspsych/plugin-html-keyboard-response';
 import jsp_plugin_rate from "./plugins/rate";
 import jsp_plugin_guess from "./plugins/guess";
+import jsp_webgazer_extension from '@jspsych/extension-webgazer';
 
 import storm_config from "./config.json" with {type: "json"};
 import storm_order from "./order.json" with {type: "json"};
 
-export default function (jsPsych: JsPsych, params: URLSearchParams, stimuli: string[], set_index: number) {
+export default function (jsPsych: JsPsych, params: URLSearchParams, stimuli: string[], set_index: number, webgazer_enabled: boolean) {
 
     if (set_index >= storm_order.length)
         throw Error("Invalid set number for the specific orderfile.")
@@ -168,6 +169,7 @@ return [
         timeline: [
             {
                 type: jsp_plugin_guess,
+                extensions: webgazer_enabled ? [{type: jsp_webgazer_extension, params: {targets: ['#storm-stimulus', '#storm-fixation']}}] : [],
                 stimulus: ()=>{
                     const id: string = jsPsych.evaluateTimelineVariable("image_uri");
                     const blur: number = jsPsych.evaluateTimelineVariable("blur");
@@ -198,6 +200,7 @@ return [
             },
             {
                 type: jsp_plugin_rate,
+                extensions: webgazer_enabled ? [{type: jsp_webgazer_extension, params: {targets: ['#storm-stimulus']}}] : [],
                 stimulus: ()=>{
                     let id: string = jsPsych.evaluateTimelineVariable("image_uri");
 

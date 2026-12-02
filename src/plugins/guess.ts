@@ -142,12 +142,14 @@ class jsp_plugin_guess implements JsPsychPlugin<Info> {
     presentation.classList.add("storm-presentation");
 
     const fixation = document.createElement("span");
+    fixation.id = "storm-fixation";
     fixation.innerText = "+";
     fixation.style.fontSize = "10mm";
     fixation.hidden = true;
     presentation.appendChild(fixation);
 
     const stim = document.createElement("img");
+    stim.id = "storm-stimulus";
     if (trial.stimulus) {
       stim.src = trial.stimulus;
       stim.classList.add("storm-image");

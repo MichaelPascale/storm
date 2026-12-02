@@ -17,6 +17,7 @@ import jsp_webgazer_init from '@jspsych/plugin-webgazer-init-camera';
 import jsp_webgazer_cal from '@jspsych/plugin-webgazer-calibrate';
 import jsp_webgazer_val from '@jspsych/plugin-webgazer-validate';
 import jsp_html from '@jspsych/plugin-html-keyboard-response';
+import jsp_button from '@jspsych/plugin-html-button-response';
 
 import storm_config from "./config.json" with {type: "json"};
 import storm_stimuli from "./stimuli.json" with {type: "json"};
@@ -101,6 +102,10 @@ timeline.push({
     inclusion_function: (detected: any) => {
         if (params.has("ignorechecks"))
             return true;
+
+        if (params.has("webgazer") && detected.browser == "firefox")
+            alert("The eyetracking feature is not compatible with Firefox. You may proceed but the data quality will be poor. Please use Chrome if you wish to help test this feature.");
+
         return ['chrome', 'firefox'].includes(detected.browser) && !detected.mobile;
     },
     exclusion_message: (detected: any) => {
@@ -137,31 +142,13 @@ timeline.push({
     error_message: storm_config.messages.error
 } )
 
-// Enter fullscreen.
-if (PRODUCTION) {
-    timeline.push({
-        type: jsp_fullscr,
-        fullscreen_mode: true,
-        message: storm_config.messages.fullscreen,
-        button_label: "Begin Experiment",
-        delay_after: 1500
-    });
-}
-
+let webgazer_enabled = false;
 // Enable webgazer if it is requested in the query and required in the config.
 if (params.has("webgazer")) {
     const devices = await navigator.mediaDevices.enumerateDevices();
     if (devices.find(device => device.kind == "videoinput")) {
-        timeline.push(
-            {type: jsp_webgazer_init},
-            {type: jsp_webgazer_cal},
-            {
-                type: jsp_webgazer_val,
-                validation_points: [[-200, 200], [200, 200], [-200, -200], [200, -200]],
-                validation_point_coordinates: 'center-offset-pixels',
-                roi_radius: 100
-            }
-        );
+        webgazer_enabled = true;
+        timeline.push({type: jsp_webgazer_init});
     } else if (storm_config.require.webcam) {
         throw Error(storm_config.messages.exclude_camera);
     }
@@ -176,8 +163,55 @@ timeline.push({
     }
 });
 
+// Enter fullscreen.
+if (PRODUCTION) {
+    timeline.push({
+        type: jsp_fullscr,
+        fullscreen_mode: true,
+        message: storm_config.messages.fullscreen,
+        button_label: "Begin Experiment",
+        delay_after: 1500
+    });
+}
+
+// Begin webgazer calibration.
+if (webgazer_enabled) {
+    timeline.push(
+        {
+            type: jsp_button,
+            stimulus: "On the next screen you will see nine calibration points. Click each of them.",
+            choices: ["Calibrate"]
+        },
+        {
+            type: jsp_webgazer_cal,
+            // repetitions_per_point: 2,
+            randomize_calibration_order: true
+        },
+        {
+            type: jsp_button,
+            stimulus: "The next screen will validate the calibration. Simply look at each of the points as they appear.",
+            choices: ["Validate"]
+        },
+        {
+            type: jsp_webgazer_val,
+            show_validation_data: params.get("webgazer") == "debug",
+            on_finish: (data: any)=>{
+                const pct = data.percent_in_roi as Array<number>;
+                console.log("Webgazer Avg. Predicted Within ROIs: ", pct.reduce((x,y)=>x+y)/pct.length, "%");
+            }
+        },
+        {
+            type: jsp_callfn,
+            async: true,
+            func: (done: Function) => {
+                storm_save(jsPsych.data.getLastTrialData(), `${session_id}-webgazer_validation`, "json", savemode, done)
+            }
+        }
+    );
+}
+
 // The main experiment timeline.
-const experiment_timeline: any[] = storm_experiment(jsPsych, params, stimuli_set, set_index);
+const experiment_timeline: any[] = storm_experiment(jsPsych, params, stimuli_set, set_index, webgazer_enabled);
 
 // At the end of the experiment timeline, collect just that timeline's data as a CSV.
 experiment_timeline.push({
@@ -189,6 +223,31 @@ experiment_timeline.push({
 })
 
 timeline.push(experiment_timeline);
+
+if (webgazer_enabled) {
+    timeline.push([
+        {
+            type: jsp_button,
+            stimulus: "The next screen will validate the eyetracking calibration again. Simply look at each of the points as they appear.",
+            choices: ["Validate"]
+        },
+        {
+            type: jsp_webgazer_val,
+            show_validation_data: params.get("webgazer") == "debug",
+            on_finish: (data: any)=>{
+                const pct = data.percent_in_roi as Array<number>;
+                console.log("Webgazer Avg. Predicted Within ROIs: ", pct.reduce((x,y)=>x+y)/pct.length, "%");
+            }
+        },
+        {
+            type: jsp_callfn,
+            async: true,
+            func: (done: Function) => {
+                storm_save(jsPsych.data.getLastTrialData(), `${session_id}-webgazer_validation`, "json", savemode, done)
+            }
+        }
+    ])
+}
 
 if (PRODUCTION)
     timeline.push({type: jsp_fullscr, fullscreen_mode: false});
