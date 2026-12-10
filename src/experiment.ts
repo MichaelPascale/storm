@@ -4,7 +4,7 @@
  * Copyright (c) 2026, Michael P. Pascale <mpascale@bu.edu>
  * SPDX-License-Identifier: MIT
  * 
- * Last modified: 2026-12-01
+ * Last modified: 2026-12-10
  */
 
 import {JsPsych, type TrialType} from "jspsych";
@@ -16,7 +16,7 @@ import jsp_plugin_guess from "./plugins/guess";
 import storm_config from "./config.json" with {type: "json"};
 import storm_order from "./order.json" with {type: "json"};
 
-export default function (jsPsych: JsPsych, params: URLSearchParams, stimuli: string[], set_index: number) {
+export default function (jsPsych: JsPsych, params: URLSearchParams, stimuli: string[], set_index: number, abort: Function) {
 
     if (set_index >= storm_order.length)
         throw Error("Invalid set number for the specific orderfile.")
@@ -88,6 +88,27 @@ export default function (jsPsych: JsPsych, params: URLSearchParams, stimuli: str
         }
     }
 
+    const pres_dialog = document.getElementById("storm-presence") as HTMLDialogElement;
+
+    function check_presence() {
+        pres_dialog.showModal()
+        const timeout = setTimeout(()=>{ 
+            pres_dialog.close();
+            abort(jsPsych, storm_config.messages.timeout);
+            window.removeEventListener("click", wait_check_presence);
+            window.removeEventListener("keydown", wait_check_presence);  
+        }, storm_config.timing.confirm_timeout);
+        pres_dialog.addEventListener("click", ()=>{
+            clearTimeout(timeout);
+            pres_dialog.close();
+        }, { once: true });
+    }
+
+    let idle_timeout: number | undefined = undefined;
+    function wait_check_presence() {
+        clearTimeout(idle_timeout);
+        idle_timeout = setTimeout(check_presence, storm_config.timing.timeout);
+    }
 
     // NOTE: This section is handling various limitations of jsPsych by adding to
     // the HTML elements when the on_load event is called. Might consider rewrite
@@ -116,7 +137,11 @@ return [
                 show_clickable_nav: true,
                 allow_keys: false,
                 on_page_change: ()=>{modInstrDelay()},
-                on_load: ()=>{modInstrDelay()}
+                on_load: ()=>{
+                    modInstrDelay(); 
+                    window.addEventListener("click", wait_check_presence);
+                    window.addEventListener("keydown", wait_check_presence);
+                }
             },
             {
                 type: jsp_plugin_guess,
@@ -232,7 +257,12 @@ return [
             },
             break_screen
         ],
-        timeline_variables: trial_variables
+        timeline_variables: trial_variables,
+        on_timeline_finish: ()=>{
+            window.removeEventListener("click", wait_check_presence);
+            window.removeEventListener("keydown", wait_check_presence);
+            clearTimeout(idle_timeout);
+        }
     }
 ]
 };

@@ -4,10 +4,10 @@
  * Copyright (c) 2026, Michael P. Pascale <mpascale@bu.edu>
  * SPDX-License-Identifier: MIT
  * 
- * Last modified: 2026-12-02
+ * Last modified: 2026-12-10
  */
 
-import {initJsPsych} from 'jspsych';
+import {initJsPsych, JsPsych} from 'jspsych';
 import jsp_browser from '@jspsych/plugin-browser-check';
 import jsp_preload from '@jspsych/plugin-preload';
 import jsp_fullscr from '@jspsych/plugin-fullscreen';
@@ -84,6 +84,14 @@ const jsPsych = initJsPsych({
     }
 });
 
+function abort(jsPsych: JsPsych, message: string) {
+    jsPsych.abortExperiment(message);
+    const data = jsPsych.data.getLastTimelineData();
+    data.addToAll({session: session_id});
+    storm_save(data, `${session_id}-aborted`, "csv", savemode, null)
+}
+
+
 const timeline: any[] = [];
 
 
@@ -155,7 +163,7 @@ timeline.push({
 });
 
 // The main experiment timeline.
-const experiment_timeline: any[] = storm_experiment(jsPsych, params, stimuli_set, set_index);
+const experiment_timeline: any[] = storm_experiment(jsPsych, params, stimuli_set, set_index, abort);
 
 // At the end of the experiment timeline, collect just that timeline's data as a CSV.
 experiment_timeline.push({

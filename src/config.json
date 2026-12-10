@@ -37,7 +37,7 @@
         "break": "<p>This is the half-way mark. Click <i>Continue</i> when you're ready to move on.</p>",
         "loading": "The study is loading. Please wait...",
         "fullscreen": "When you are ready to begin, click the button to start the experiment in full-screen mode.<br/>",
-        "completion": "The study is complete. You may now close this window.",
+        "timeout": "The study has ended because no activity was detected. You may close this tab.",
         "error": "There was an error and the study cannot continue. We apologize for the inconvenience.",
         "exclude_device": "This experiment cannot be completed on a mobile device.",
         "exclude_browser": "This experiment is not compatible with your web browser."
@@ -45,10 +45,12 @@
     "timing": {
         "instr": 2000,
         "stim":  5000,
-        "resp1": 15000,
-        "resp2": 15000,
+        "resp1": null,
+        "resp2": null,
         "clear": 3000,
-        "fixation": 1000
+        "fixation": 1000,
+        "timeout": 60000,
+        "confirm_timeout": 15000
     },
     "random": {
         "blur": [1.536950, 2.185840, 3.108686, 4.421151, 6.287729]
