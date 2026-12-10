@@ -49,8 +49,8 @@ export default function (jsPsych: JsPsych, params: URLSearchParams, stimuli: str
     trial_variables = trial_variables.map((tvar, i)=>({...tvar, trialGroup: i}));
 
     // Insert attention checks at the 1/3 and 2/3 completion marks.
-    trial_variables.splice(Math.floor(storm_config.trials/3), 0, {image_uri: storm_config.url_stimuli.special[0], blur: 25, trialGroup: "attchk1"})
-    trial_variables.splice(Math.floor(storm_config.trials*2/3), 0, {image_uri: storm_config.url_stimuli.special[0], blur: 0, trialGroup: "attchk2"})
+    trial_variables.splice(Math.floor(storm_config.trials/3), 0, {image_uri: storm_config.url_stimuli.special[3], blur: 45, trialGroup: "attchk1"})
+    trial_variables.splice(Math.floor(storm_config.trials*2/3), 0, {image_uri: storm_config.url_stimuli.special[2], blur: 0, trialGroup: "attchk2"})
 
     // To insert a break at the 1/2 completion mark;
     const halfway = Math.floor(storm_config.trials / 2);

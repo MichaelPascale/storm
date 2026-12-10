@@ -5,7 +5,7 @@
     "url_stimuli": {
         "location": "/assets/stimuli/",
         "directories": ["shine","desat"],
-        "special": ["demo/demo-shine.jpg", "demo/demo-desat.jpg"]
+        "special": ["demo/demo-shine.jpg", "demo/demo-desat.jpg", "demo/attchk1.jpg", "demo/attchk2.jpg"]
     },
     "url_redirect": null,
     "trials": 115,
