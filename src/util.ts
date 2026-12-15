@@ -1,97 +1,97 @@
-/* randlevels.js
- * Randomize, counterbalancing for serial order effects per Brooks (2012).
+/* utils.ts
  *
  * Copyright (c) 2026, Michael P. Pascale <mpascale@bu.edu>
  * SPDX-License-Identifier: MIT
  * 
- * Last modified: 2026-12-14
+ * Last modified: 2026-12-15
  */
 
-const sequences = [];
-let lastvtx = 0
-for (let j = 0; j<20; j++) {
+import { JsPsych } from "jspsych";
+
+// Randomize, counterbalancing for serial order effects per Brooks (2012).
+function storm_rand_kandel(jsPsych: JsPsych, levels = 5, trials = 115) {
+
+    // Sequences will be generated and chained together to cover the number of trials.
+    const J = Math.ceil(trials / (levels ** 2));
+    const sequences = [];
+    let lastvtx = 0
+
+    for (let j = 0; j < J; j++) {
+        // Random starting vertex.
+        let vtx = Math.floor(Math.random() * 5)
+        let A = [];
+
+        const visited = Array(5).fill(false);
+        // Backward random walk until all nodes visited.
+        while (!visited.every(x => x)) {
+
+            let tmp = [];
+            // Enumerate incoming edges with unvisited vertices.
+            for (let itx = 0; itx < 5; itx++) {
+                if (!visited[itx]) {
+                    tmp.push([itx, vtx]);
+                }
+            }
+
+            // Select a random edge from those coming from the univisited neighbors.
+            const edge = tmp[Math.floor(Math.random() * tmp.length)]!;
+
+            // Mark the incoming vertex as visited.
+            visited[edge[0]!] = true;
+
+            // Consider that vertex, moving backward.
+            A.push(edge);
+            vtx = edge[0]!;
+        }
 
 
-// Random starting vertex.
-let vtx = Math.floor(Math.random()*5)
-let A = [];
+        let tries = 0;
+        let E = []
+        let T = []
+        do {
+            // Assign random priorities to each edge. Edges which are already in set A should be given the highest number (lowest priority).
+            E = Array(5).fill(0).map((_, itx) => jsPsych.randomization.shuffle(Array(5).fill(0).map((_, vtx) => ((A.findIndex(edge => [itx, vtx].every((x, i) => edge[i] == x)) >= 0) ? 5 : vtx))));
 
-console.log("1. Randomly chose starting vertex " + vtx);
+            // Choose a random starting vertex, or continue the last chain.
+            vtx = lastvtx;
+            if ((j % 5) == 0)
+                vtx = Math.floor(Math.random() * 5);
 
-const visited = Array(5).fill(false);
-// Backward random walk until all nodes visited.
-while (!visited.every(x=>x)) {
-  console.log(`Ways to get to vertex ${vtx} include...`);
+            // Begin the list of traversed vertices.
+            T = [vtx];
 
-  let tmp = [];
-  // Find incoming vertices...
-  for (let itx = 0; itx < 5; itx++) {
-    if (!visited[itx]) {
-      console.log(`  via vertex ${itx}`);
-      tmp.push([itx, vtx]);
-    } 
-  }
+            // Repeat until every edge is traversed...
+            while ((!E.every(x => x.every(y => (y > 5))))) {
+                
+                // From the current vertex, find the edge with the lowest assigned priorities.
+                let min = Math.min(...E[vtx]!);
+                if (min > 5) {
+                    break;
+                }
+                let ttx = E[vtx]!.indexOf(min);
 
-  let edge = tmp[Math.floor(Math.random()*tmp.length)];
-  console.log("  i.e. edges " + tmp);
-  console.log("2(a). Follow edge " + edge + " back to node " + edge[0])
-  console.log("2(b). Node " + edge[0] + " was not previously visited.")
+                // Mark the edge as traversed and do not revisit.
+                E[vtx]![ttx] = 999
 
-  visited[edge[0]] = true;
-  A.push(edge);
-  vtx = edge[0];
-}
+                // Consider the next vertex after traversing the edge.
+                T.push(ttx);
+                vtx = ttx
+            }
+            
+            // NOTE: This was previously printed to record the number of tries this takes.
+            tries++;
 
-console.log("2(c). All nodes were visited at least once, following these edges:");
-console.log(A.toReversed());
+            // Record the last vertex so that this chain may be continued.
+            lastvtx = vtx;
 
-let tries = 0;
-let E = []
-let T = []
-do {
-  E = Array(5).fill(0).map((_,itx)=>shuffle(Array(5).fill(0).map((_,vtx)=>((A.findIndex(edge=>[itx,vtx].every((x,i)=>edge[i]==x)) >= 0) ? 5 : vtx))));
+        // If not every edge was traversed, then try a different random path.
+        } while (!E.every(x => x.every(y => (y > 5))));
 
-  console.log("3. Now we randomly order the edges, assigining high numbers to the visited edges.")
-  console.log(E)
-
-  vtx = lastvtx;                 
-  if ((j % 5) == 0)               
-   vtx = Math.floor(Math.random()*5)
-
-  T = [vtx];
-  console.log("4. Choose a random vertex " + vtx + " and add to ordered set T.");
-  console.log("  T = " + T);
-
-  while ((!E.every(x=>x.every(y => (y > 5))))) {
-    console.log("5. Choose untraversed edge from vertex " + vtx + " with lowest assigned priority.")
-    console.log(E[vtx])
-    let min = Math.min(...E[vtx]);
-    if (min > 5) {
-      console.log("Error: All edges from here have been traversed.");
-      break;
+        sequences.push(T)
     }
-    let ttx = E[vtx].indexOf(min);
-    console.log("  That would be vertex " + ttx);
-    console.log("  Traverse edge " + [vtx, ttx] + " to next node " + ttx)
-    E[vtx][ttx] = 999
-    console.log(  "  The edge " + [vtx, ttx] + " is marked traversed.")
-    console.log(E)
 
-    console.log("  Add this node to the ordered set T")
-    T.push(ttx);
-    console.log("  T = " + T)
-
-    vtx = ttx
-  }
-  tries++;
-  lastvtx = vtx;
-} while (!E.every(x=>x.every(y => (y > 5))));
-
-console.log("Succeeded in " + tries + " tries");
-sequences.push(T)
+    // Link the chained sequences together and truncate to the number of trials.
+    return sequences.map(x => x.slice(0, x.length - 1)).flat().slice(0, trials);
 }
 
-
-
-import fs from 'node:fs';
-fs.writeFileSync('RandKAndelseq.txt', sequences.map(x=>x.join(", ")).join("\n"), 'utf8')
+export { storm_rand_kandel };
