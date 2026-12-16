@@ -4,7 +4,7 @@
  * Copyright (c) 2026, Michael P. Pascale <mpascale@bu.edu>
  * SPDX-License-Identifier: MIT
  * 
- * Last modified: 2026-12-10
+ * Last modified: 2026-12-16
  */
 
 import {JsPsych, type TrialType} from "jspsych";
@@ -12,6 +12,7 @@ import jsp_ins from '@jspsych/plugin-instructions';
 import jsp_key from '@jspsych/plugin-html-keyboard-response';
 import jsp_plugin_rate from "./plugins/rate";
 import jsp_plugin_guess from "./plugins/guess";
+import { storm_rand_kandel_trunc } from "./util";
 
 import storm_config from "./config.json" with {type: "json"};
 import storm_order from "./order.json" with {type: "json"};
@@ -36,17 +37,26 @@ export default function (jsPsych: JsPsych, params: URLSearchParams, stimuli: str
     // Assign trial variables according to randomization table.
     let trial_variables: any[] = [];
 
-    for (let i = 0; i < stimuli.length; i++) {
-            trial_variables.push({image_uri: stimuli[i], blur: order[i]})
-    }
+    const bylevel = stimuli.reduce((acc,stim,i)=>{
+        const k = orders[order_index]![i]! - 1
+        if (!acc[k])
+            acc[k] = [];
+        acc[k].push({image_uri: stim, blur: order[i]})
+        return acc;
+    }, Array(storm_config.random.blur.length));
 
-    // Fully randomize the trial order.
-    trial_variables = jsPsych.randomization.shuffle(trial_variables);
+    for (let i = 0; i < bylevel.length; i++)
+        bylevel[i] = jsPsych.randomization.shuffle(bylevel[i]);
 
-    // Limit the number of trials to that defined in the configuration file.
-    // FIXME: This does not respect the randomization table.
-    trial_variables = trial_variables.slice(0,storm_config.trials);
-    trial_variables = trial_variables.map((tvar, i)=>({...tvar, trialGroup: i}));
+    const seq = storm_rand_kandel_trunc(
+        storm_config.random.blur.length,
+        storm_config.trials,
+        order_index % storm_config.random.blur.length
+    );
+
+    seq.forEach((lev,i)=>{
+        trial_variables.push({...bylevel[lev].pop(), trialGroup: i})
+    })
 
     // Insert attention checks at the 1/3 and 2/3 completion marks.
     trial_variables.splice(Math.floor(storm_config.trials/3), 0, {image_uri: storm_config.url_stimuli.special[3], blur: 45, trialGroup: "attchk1"})
