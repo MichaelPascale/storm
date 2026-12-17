@@ -46,15 +46,15 @@ const onerror = (evt: ErrorEvent | PromiseRejectionEvent)=>{
 window.addEventListener("error", onerror);
 window.addEventListener("unhandledrejection", onerror);
 
+const prevent_default = (event: Event) => {event.preventDefault();}
+
 if (PRODUCTION) {
     // Prevent access on non-HTTPS connections, and ensure crypto is available.
     if (!window.isSecureContext)
         throw Error("Application not secure.");
 
     // Prevent accidental reloading.
-    window.addEventListener("beforeunload", (event) => {
-        event.preventDefault();
-    });
+    window.addEventListener("beforeunload", prevent_default);
 }
 
 // A random unique identifier for this session to be stored with data files.
@@ -196,7 +196,10 @@ if (storm_config.url_redirect) {
         choices: 'ALL_KEYS',
         trial_duration: 3000,
         on_finish: function() {
-            window.location.replace(storm_config.url_redirect + window.location.search)
+            if (PRODUCTION)
+                window.removeEventListener("beforeunload", prevent_default);
+
+            window.location.replace(storm_config.url_redirect + window.location.search);
         }
     });
 } else {
