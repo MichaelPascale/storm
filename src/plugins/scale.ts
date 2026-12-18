@@ -13,29 +13,32 @@
 
 import { JsPsych, type JsPsychPlugin, ParameterType, type TrialType } from "jspsych";
 
+const CSSPXMM = 96 / 25.4;
+
 const info = <const>{
   name: "plugin-scale",
   version: VERSION,
   parameters: {
+    // Default dimensions are that of a standard credit card (ISO/IEC 7810 ID-1).
     item_height: {
-      type: ParameterType.INT,
-      default: 1,
+      type: ParameterType.FLOAT,
+      default: 53.98,
     },
     item_width: {
-      type: ParameterType.INT,
-      default: 1,
+      type: ParameterType.FLOAT,
+      default: 85.6,
     },
     prompt: {
       type: ParameterType.HTML_STRING,
       default: null,
     },
     pixels_per_unit: {
-      type: ParameterType.INT,
-      default: 100,
+      type: ParameterType.FLOAT,
+      default: CSSPXMM,
     },
     starting_size: {
-      type: ParameterType.INT,
-      default: 100,
+      type: ParameterType.FLOAT,
+      default: 85.6 * CSSPXMM,
     },
     button_label: {
       type: ParameterType.STRING,
@@ -44,7 +47,7 @@ const info = <const>{
   },
   data: {
     final_width_px: {
-      type: ParameterType.INT,
+      type: ParameterType.FLOAT,
     },
     scale_factor: {
       type: ParameterType.FLOAT,
@@ -73,7 +76,7 @@ class jsp_plugin_scale implements JsPsychPlugin<Info> {
 
     // create html for display
     var html =
-      '<div id="jspsych-resize-div" style="border: 2px solid steelblue; height: ' +
+      '<div id="jspsych-resize-div" style="outline: 2px solid steelblue; height: ' +
       start_div_height +
       "px; width:" +
       start_div_width +
@@ -164,7 +167,7 @@ class jsp_plugin_scale implements JsPsychPlugin<Info> {
       var pixels_unit_screen = final_width_px / trial.item_width!;
 
       scale_factor = pixels_unit_screen / trial.pixels_per_unit!;
-      document.getElementById("jspsych-content")!.style.transform = "scale(" + scale_factor + ")";
+      document.body.style.zoom = scale_factor.toFixed(3);
     }
   }
 }
